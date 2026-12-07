@@ -28,15 +28,18 @@ class StudentSearchPanel extends StatefulWidget {
     required this.selectedClassName,
     required this.selectedSectionName,
     required this.havingPhoto,
+    required this.isDeleted,
     required this.onShowSchoolPicker,
     required this.onShowClassPicker,
     required this.onShowSectionPicker,
     required this.onHavingPhotoChanged,
+    required this.onIsDeletedChanged,
     required this.onClearFilters,
     required this.onClearSchool,
     required this.onClearClass,
     required this.onClearSection,
     required this.onClearHavingPhoto,
+    required this.onClearIsDeleted,
   });
 
   final ValueChanged<String> onSearch;
@@ -55,16 +58,19 @@ class StudentSearchPanel extends StatefulWidget {
   final String? selectedClassName;
   final String? selectedSectionName;
   final bool? havingPhoto;
+  final bool? isDeleted;
 
   final VoidCallback onShowSchoolPicker;
   final VoidCallback onShowClassPicker;
   final VoidCallback onShowSectionPicker;
   final ValueChanged<bool?> onHavingPhotoChanged;
+  final ValueChanged<bool?> onIsDeletedChanged;
   final VoidCallback onClearFilters;
   final VoidCallback onClearSchool;
   final VoidCallback onClearClass;
   final VoidCallback onClearSection;
   final VoidCallback onClearHavingPhoto;
+  final VoidCallback onClearIsDeleted;
 
   @override
   State<StudentSearchPanel> createState() => _StudentSearchPanelState();
@@ -100,7 +106,8 @@ class _StudentSearchPanelState extends State<StudentSearchPanel> {
   }
 
   void _onScroll() {
-    if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 200) {
+    if (_scrollController.position.pixels >=
+        _scrollController.position.maxScrollExtent - 200) {
       widget.onLoadMore();
     }
   }
@@ -131,16 +138,22 @@ class _StudentSearchPanelState extends State<StudentSearchPanel> {
     final rollNo = student['roll_no'] ?? 'No Roll No';
     final currentImgUrl = student['image_url'] as String?;
     final hasCurrentImg = currentImgUrl != null && currentImgUrl.isNotEmpty;
+    final isDeleted = student['is_deleted'] == true;
 
     final className = student['class']?['name']?.toString() ?? 'Unknown Class';
-    final sectionName = student['section']?['name']?.toString() ?? 'Unknown Section';
+    final sectionName =
+        student['section']?['name']?.toString() ?? 'Unknown Section';
 
     return Material(
       color: AppColors.cardSurface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.roundTwelve),
         side: BorderSide(
-          color: AppColors.outline.withValues(alpha: 0.1),
+          color:
+              isDeleted
+                  ? AppColors.errorText.withValues(alpha: 0.6)
+                  : AppColors.outline.withValues(alpha: 0.1),
+          width: isDeleted ? 1.5 : 1.0,
         ),
       ),
       clipBehavior: Clip.antiAlias,
@@ -152,23 +165,30 @@ class _StudentSearchPanelState extends State<StudentSearchPanel> {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: AppColors.surfaceVariant,
-            image: hasCurrentImg
-                ? DecorationImage(
-                    image: NetworkImage(ImageUrlHelper.sanitizeUrl(currentImgUrl)!),
-                    fit: BoxFit.cover,
-                  )
-                : null,
+            image:
+                hasCurrentImg
+                    ? DecorationImage(
+                      image: NetworkImage(
+                        ImageUrlHelper.sanitizeUrl(currentImgUrl)!,
+                      ),
+                      fit: BoxFit.cover,
+                    )
+                    : null,
           ),
-          child: !hasCurrentImg
-              ? const Icon(
-                  Icons.person_outline_rounded,
-                  color: AppColors.onSurfaceVariant,
-                )
-              : null,
+          child:
+              !hasCurrentImg
+                  ? const Icon(
+                    Icons.person_outline_rounded,
+                    color: AppColors.onSurfaceVariant,
+                  )
+                  : null,
         ),
         title: Text(
           name,
-          style: AppTextStyles.bodyMedium.copyWith(fontWeight: FontWeight.bold),
+          style: AppTextStyles.bodyMedium.copyWith(
+            fontWeight: FontWeight.bold,
+            color: isDeleted ? AppColors.errorText : AppColors.textMain,
+          ),
         ),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -176,11 +196,15 @@ class _StudentSearchPanelState extends State<StudentSearchPanel> {
             const SizedBox(height: 4),
             Text(
               'Roll No: $rollNo',
-              style: AppTextStyles.labelXs.copyWith(color: AppColors.textSecondary),
+              style: AppTextStyles.labelXs.copyWith(
+                color: AppColors.textSecondary,
+              ),
             ),
             Text(
               'Class: $className ($sectionName)',
-              style: AppTextStyles.labelXs.copyWith(color: AppColors.textSecondary),
+              style: AppTextStyles.labelXs.copyWith(
+                color: AppColors.textSecondary,
+              ),
             ),
           ],
         ),
@@ -188,20 +212,24 @@ class _StudentSearchPanelState extends State<StudentSearchPanel> {
           mainAxisSize: MainAxisSize.min,
           children: [
             IconButton(
-              icon: const Icon(Icons.analytics_outlined, color: AppColors.primary),
+              icon: const Icon(
+                Icons.analytics_outlined,
+                color: AppColors.primary,
+              ),
               tooltip: 'Academic Scorecard',
               onPressed: () {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (_) => StudentScorecardScreen(
-                      studentId: student['id']?.toString() ?? '',
-                      studentName: name,
-                      rollNo: rollNo.toString(),
-                      className: className,
-                      sectionName: sectionName,
-                      imageUrl: currentImgUrl,
-                    ),
+                    builder:
+                        (_) => StudentScorecardScreen(
+                          studentId: student['id']?.toString() ?? '',
+                          studentName: name,
+                          rollNo: rollNo.toString(),
+                          className: className,
+                          sectionName: sectionName,
+                          imageUrl: currentImgUrl,
+                        ),
                   ),
                 );
               },
@@ -239,10 +267,7 @@ class _StudentSearchPanelState extends State<StudentSearchPanel> {
                 color: AppColors.textSecondary,
               ),
               const SizedBox(height: 16),
-              Text(
-                'No students found',
-                style: AppTextStyles.headerSmall,
-              ),
+              Text('No students found', style: AppTextStyles.headerSmall),
               const SizedBox(height: 8),
               Text(
                 'Try searching with a different name or roll number',
@@ -272,7 +297,7 @@ class _StudentSearchPanelState extends State<StudentSearchPanel> {
           child: Text(
             isSearchingFiltered
                 ? 'Search Results (${widget.searchResults.length})'
-                : 'All Students',
+                : '',
             style: AppTextStyles.labelXsUppercase.copyWith(
               color: AppColors.textSecondary,
             ),
@@ -292,12 +317,15 @@ class _StudentSearchPanelState extends State<StudentSearchPanel> {
                     child: SizedBox(
                       width: 24,
                       height: 24,
-                      child: widget.isLoadingMore
-                          ? const CircularProgressIndicator(
-                              strokeWidth: 2.5,
-                              valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
-                            )
-                          : const SizedBox.shrink(),
+                      child:
+                          widget.isLoadingMore
+                              ? const CircularProgressIndicator(
+                                strokeWidth: 2.5,
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  AppColors.primary,
+                                ),
+                              )
+                              : const SizedBox.shrink(),
                     ),
                   ),
                 );
@@ -334,7 +362,45 @@ class _StudentSearchPanelState extends State<StudentSearchPanel> {
     );
   }
 
-  Widget _buildFilterChip({required String label, required VoidCallback onClear}) {
+  Widget _buildQuickStatusChip({
+    required String label,
+    required bool isSelected,
+    required VoidCallback onTap,
+    bool isDanger = false,
+  }) {
+    final activeColor = isDanger ? AppColors.errorText : AppColors.primary;
+    final activeBg =
+        isDanger ? AppColors.errorBg : AppColors.primary.withValues(alpha: 0.1);
+
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: isSelected ? activeBg : AppColors.cardSurface,
+          borderRadius: BorderRadius.circular(AppRadius.roundFull),
+          border: Border.all(
+            color:
+                isSelected
+                    ? activeColor.withValues(alpha: 0.5)
+                    : AppColors.outline.withValues(alpha: 0.25),
+          ),
+        ),
+        child: Text(
+          label,
+          style: AppTextStyles.labelXs.copyWith(
+            color: isSelected ? activeColor : AppColors.textSecondary,
+            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFilterChip({
+    required String label,
+    required VoidCallback onClear,
+  }) {
     return Container(
       margin: const EdgeInsets.only(right: 8),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -373,29 +439,38 @@ class _StudentSearchPanelState extends State<StudentSearchPanel> {
   List<Widget> _buildFilterChipsList() {
     final List<Widget> chips = [];
     if (widget.selectedSchoolName != null) {
-      chips.add(_buildFilterChip(
-        label: 'School: ${widget.selectedSchoolName}',
-        onClear: widget.onClearSchool,
-      ));
+      chips.add(
+        _buildFilterChip(
+          label: 'School: ${widget.selectedSchoolName}',
+          onClear: widget.onClearSchool,
+        ),
+      );
     }
     if (widget.selectedClassName != null) {
-      chips.add(_buildFilterChip(
-        label: 'Class: ${widget.selectedClassName}',
-        onClear: widget.onClearClass,
-      ));
+      chips.add(
+        _buildFilterChip(
+          label: 'Class: ${widget.selectedClassName}',
+          onClear: widget.onClearClass,
+        ),
+      );
     }
     if (widget.selectedSectionName != null) {
-      chips.add(_buildFilterChip(
-        label: 'Section: ${widget.selectedSectionName}',
-        onClear: widget.onClearSection,
-      ));
+      chips.add(
+        _buildFilterChip(
+          label: 'Section: ${widget.selectedSectionName}',
+          onClear: widget.onClearSection,
+        ),
+      );
     }
     if (widget.havingPhoto != null) {
-      String status = widget.havingPhoto == true ? 'With Photo' : 'Without Photo';
-      chips.add(_buildFilterChip(
-        label: 'Status: $status',
-        onClear: widget.onClearHavingPhoto,
-      ));
+      String status =
+          widget.havingPhoto == true ? 'With Photo' : 'Without Photo';
+      chips.add(
+        _buildFilterChip(
+          label: 'Photo: $status',
+          onClear: widget.onClearHavingPhoto,
+        ),
+      );
     }
     return chips;
   }
@@ -450,7 +525,10 @@ class _StudentSearchPanelState extends State<StudentSearchPanel> {
               GestureDetector(
                 onTap: widget.onClearFilters,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8.0,
+                    vertical: 4.0,
+                  ),
                   child: Text(
                     'Reset Filters',
                     style: AppTextStyles.labelXs.copyWith(
@@ -504,9 +582,7 @@ class _StudentSearchPanelState extends State<StudentSearchPanel> {
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             physics: const BouncingScrollPhysics(),
-            child: Row(
-              children: _buildFilterChipsList(),
-            ),
+            child: Row(children: _buildFilterChipsList()),
           ),
         ],
       ],
@@ -515,10 +591,12 @@ class _StudentSearchPanelState extends State<StudentSearchPanel> {
 
   @override
   Widget build(BuildContext context) {
-    final hasActiveFilters = widget.selectedSchoolName != null ||
+    final hasActiveFilters =
+        widget.selectedSchoolName != null ||
         widget.selectedClassName != null ||
         widget.selectedSectionName != null ||
-        widget.havingPhoto != null;
+        widget.havingPhoto != null ||
+        widget.isDeleted != null;
 
     return Padding(
       padding: const EdgeInsets.symmetric(
@@ -541,16 +619,43 @@ class _StudentSearchPanelState extends State<StudentSearchPanel> {
             fillColor: AppColors.cardSurface,
             hasBorder: true,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
+
+          // Quick Student Status Filter Chips (Always Visible)
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            child: Row(
+              children: [
+                _buildQuickStatusChip(
+                  label: 'All Students',
+                  isSelected: widget.isDeleted == null,
+                  onTap: () => widget.onIsDeletedChanged(null),
+                ),
+                const SizedBox(width: 8),
+                _buildQuickStatusChip(
+                  label: 'Active Only',
+                  isSelected: widget.isDeleted == false,
+                  onTap: () => widget.onIsDeletedChanged(false),
+                ),
+                const SizedBox(width: 8),
+                _buildQuickStatusChip(
+                  label: 'Deleted Only',
+                  isSelected: widget.isDeleted == true,
+                  isDanger: true,
+                  onTap: () => widget.onIsDeletedChanged(true),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
 
           // Filters Section
           _buildFiltersSection(hasActiveFilters),
           const SizedBox(height: 16),
 
           // Search content area (Welcome Guide or Search Results)
-          Expanded(
-            child: _buildResultsSection(),
-          ),
+          Expanded(child: _buildResultsSection()),
         ],
       ),
     );

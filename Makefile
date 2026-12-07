@@ -10,7 +10,7 @@ BACKEND_DIR=D:/Projects/Personal/ARMS
 PAIR_IP=192.168.29.66:39903
 CONNECT_IP=192.168.29.66:44567
 
-DEV_URL=http://192.168.29.188:6582/api/graphql
+DEV_URL=http://192.168.0.101:6582/api/graphql
 PROD_URL=https://arms.pariksit.com/api/graphql
 
 

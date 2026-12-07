@@ -339,6 +339,7 @@ class _LeaveApplyScreenState extends State<LeaveApplyScreen> {
             'searchQuery': query.trim(),
             'page': 1,
             'limit': 15,
+            'isDeleted': false,
           },
           fetchPolicy: FetchPolicy.networkOnly,
         ),

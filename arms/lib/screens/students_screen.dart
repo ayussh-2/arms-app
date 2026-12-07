@@ -55,6 +55,7 @@ class StudentsScreenState extends State<StudentsScreen> {
   String? _selectedSectionId;
   String? _selectedSectionName;
   bool? _havingPhoto;
+  bool? _isDeleted;
 
   @override
   void initState() {
@@ -197,6 +198,13 @@ class StudentsScreenState extends State<StudentsScreen> {
     _loadStudents(isRefresh: true);
   }
 
+  void _onIsDeletedChanged(bool? value) {
+    setState(() {
+      _isDeleted = value;
+    });
+    _loadStudents(isRefresh: true);
+  }
+
   void _clearSchool() {
     setState(() {
       _selectedSchoolId = null;
@@ -228,6 +236,13 @@ class StudentsScreenState extends State<StudentsScreen> {
     _loadStudents(isRefresh: true);
   }
 
+  void _clearIsDeleted() {
+    setState(() {
+      _isDeleted = null;
+    });
+    _loadStudents(isRefresh: true);
+  }
+
   void _clearFilters() {
     setState(() {
       _selectedSchoolId = null;
@@ -237,6 +252,7 @@ class StudentsScreenState extends State<StudentsScreen> {
       _selectedSectionId = null;
       _selectedSectionName = null;
       _havingPhoto = null;
+      _isDeleted = null;
     });
     _loadStudents(isRefresh: true);
   }
@@ -278,6 +294,7 @@ class StudentsScreenState extends State<StudentsScreen> {
             'schoolId': _selectedSchoolId,
             'sectionId': _selectedSectionId,
             'havingPhoto': _havingPhoto,
+            'isDeleted': _isDeleted,
           },
           fetchPolicy: FetchPolicy.networkOnly,
         ),
@@ -664,15 +681,18 @@ class StudentsScreenState extends State<StudentsScreen> {
               selectedClassName: _selectedClassName,
               selectedSectionName: _selectedSectionName,
               havingPhoto: _havingPhoto,
+              isDeleted: _isDeleted,
               onShowSchoolPicker: _onShowSchoolPicker,
               onShowClassPicker: _onShowClassPicker,
               onShowSectionPicker: _onShowSectionPicker,
               onHavingPhotoChanged: _onHavingPhotoChanged,
+              onIsDeletedChanged: _onIsDeletedChanged,
               onClearFilters: _clearFilters,
               onClearSchool: _clearSchool,
               onClearClass: _clearClass,
               onClearSection: _clearSection,
               onClearHavingPhoto: _clearHavingPhoto,
+              onClearIsDeleted: _clearIsDeleted,
             ),
     );
 
