@@ -53,6 +53,7 @@ class GqlQueries {
       $schoolId: ID
       $sectionId: ID
       $havingPhoto: Boolean
+      $isDeleted: Boolean
     ) {
       getPaginatedStudents(
         organisationId: $organisationId
@@ -63,12 +64,14 @@ class GqlQueries {
         schoolId: $schoolId
         sectionId: $sectionId
         havingPhoto: $havingPhoto
+        isDeleted: $isDeleted
       ) {
         students {
           id
           name
           roll_no
           image_url
+          is_deleted
           class { id name }
           section { id name }
         }

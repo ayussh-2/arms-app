@@ -6,6 +6,7 @@ import '../core/theme/app_text_styles.dart';
 import '../core/theme/app_spacing.dart';
 import '../core/graphql/queries.dart';
 import '../core/auth/auth_service.dart';
+import '../core/utils/app_error_handler.dart';
 import '../core/utils/attendance_html_generator.dart';
 import '../widgets/arms_top_app_bar.dart';
 import '../widgets/arms_dropdown_selector.dart';
@@ -83,6 +84,8 @@ class _EvalBeeExportScreenState extends State<EvalBeeExportScreen> {
         ),
       );
 
+      if (!mounted) return;
+
       debugPrint(
         '[EvalBeeExportScreen] result.hasException: ${result.hasException}',
       );
@@ -92,7 +95,10 @@ class _EvalBeeExportScreenState extends State<EvalBeeExportScreen> {
       if (result.hasException) {
         setState(() {
           _isLoadingLookups = false;
-          _lookupError = result.exception.toString();
+          _lookupError = AppErrorHandler.parseAndLogError(
+            result.exception,
+            contextMessage: 'Load EvalBee export lookups',
+          );
         });
         return;
       }
@@ -111,11 +117,16 @@ class _EvalBeeExportScreenState extends State<EvalBeeExportScreen> {
           _lookupError = 'Failed to load organization data.';
         });
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       debugPrint('[EvalBeeExportScreen] Error fetching lookups: $e');
+      if (!mounted) return;
       setState(() {
         _isLoadingLookups = false;
-        _lookupError = e.toString();
+        _lookupError = AppErrorHandler.parseAndLogError(
+          e,
+          stackTrace: stackTrace,
+          contextMessage: 'Load EvalBee export lookups',
+        );
       });
     }
   }

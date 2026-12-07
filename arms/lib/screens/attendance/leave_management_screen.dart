@@ -6,6 +6,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/graphql/queries.dart';
 import '../../core/auth/auth_service.dart';
+import '../../core/utils/app_error_handler.dart';
 import 'widgets/leave_card.dart';
 import 'widgets/leave_approval_bottom_sheet.dart';
 
@@ -64,10 +65,13 @@ class _LeaveManagementWidgetState extends State<LeaveManagementWidget> {
           _isLoading = false;
         });
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error loading leaves: $e'), backgroundColor: AppColors.errorText),
+        AppErrorHandler.showErrorSnackbar(
+          context,
+          e,
+          stackTrace: stackTrace,
+          contextMessage: 'Load leave management data',
         );
         setState(() {
           _isLoading = false;

@@ -4,6 +4,7 @@ import 'package:graphql_flutter/graphql_flutter.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/graphql/queries.dart';
+import '../../core/utils/app_error_handler.dart';
 import '../../widgets/arms_top_app_bar.dart';
 import '../../widgets/arms_sticky_footer.dart';
 import '../../widgets/components/arms_input_field.dart';
@@ -582,13 +583,13 @@ class _ExamEditDetailsScreenState extends State<ExamEditDetailsScreen> {
           'subject_marks': subjectMarksMap,
         });
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       if (mounted) {
-        messenger.showSnackBar(
-          SnackBar(
-            content: Text('Failed to update details on server: $e'),
-            backgroundColor: AppColors.errorText,
-          ),
+        AppErrorHandler.showErrorSnackbar(
+          context,
+          e,
+          stackTrace: stackTrace,
+          contextMessage: 'Update exam details',
         );
       }
     } finally {

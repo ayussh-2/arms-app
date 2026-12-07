@@ -3,6 +3,7 @@ import 'package:graphql_flutter/graphql_flutter.dart';
 
 import '../../core/auth/auth_service.dart';
 import '../../core/graphql/queries.dart';
+import '../../core/utils/app_error_handler.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text_styles.dart';
@@ -128,19 +129,19 @@ class _StudentScorecardScreenState extends State<StudentScorecardScreen> {
       );
 
       if (result.hasException) {
-        final exception = result.exception;
-        String message = 'Failed to load academic scorecard.';
-        if (exception?.graphqlErrors.isNotEmpty ?? false) {
-          message = exception!.graphqlErrors.first.message;
-        } else if (exception?.linkException != null) {
-          message = exception!.linkException.toString();
-        }
+        final message = AppErrorHandler.parseAndLogError(
+          result.exception,
+          contextMessage: 'Load student scorecard',
+        );
+        if (!mounted) return;
         setState(() {
           _errorMessage = message;
           _isLoading = false;
         });
         return;
       }
+
+      if (!mounted) return;
 
       final data = result.data?['studentAcademicScorecard'] as Map<String, dynamic>?;
 
@@ -163,9 +164,15 @@ class _StudentScorecardScreenState extends State<StudentScorecardScreen> {
           ..addAll(parsed.groups.map((g) => g.key));
         _isLoading = false;
       });
-    } catch (e) {
+    } catch (e, stackTrace) {
+      final message = AppErrorHandler.parseAndLogError(
+        e,
+        stackTrace: stackTrace,
+        contextMessage: 'Load student scorecard',
+      );
+      if (!mounted) return;
       setState(() {
-        _errorMessage = 'An error occurred: $e';
+        _errorMessage = message;
         _isLoading = false;
       });
     }
