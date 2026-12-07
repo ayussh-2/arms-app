@@ -14,6 +14,7 @@ import 'leave_management_screen.dart';
 import 'export_sheet_widget.dart';
 import 'widgets/attendance_feed_form.dart';
 import '../../core/auth/auth_service.dart';
+import '../../core/utils/app_error_handler.dart';
 
 class AttendanceConfigScreen extends StatefulWidget {
   const AttendanceConfigScreen({super.key});
@@ -107,7 +108,10 @@ class _AttendanceConfigScreenState extends State<AttendanceConfigScreen> {
       if (result.hasException) {
         setState(() {
           _isLoadingLookups = false;
-          _lookupError = 'Failed to load lookups: ${result.exception.toString()}';
+          _lookupError = AppErrorHandler.parseAndLogError(
+            result.exception,
+            contextMessage: 'Load attendance configuration lookups',
+          );
         });
         return;
       }
@@ -127,18 +131,26 @@ class _AttendanceConfigScreenState extends State<AttendanceConfigScreen> {
         _sections = List.from(lookups['sections'] ?? []);
         _isLoadingLookups = false;
       });
-    } on TimeoutException catch (e) {
+    } on TimeoutException catch (e, stackTrace) {
       if (mounted) {
         setState(() {
           _isLoadingLookups = false;
-          _lookupError = e.message ?? 'Request timed out. Check backend connection.';
+          _lookupError = AppErrorHandler.parseAndLogError(
+            e,
+            stackTrace: stackTrace,
+            contextMessage: 'Load attendance configuration lookups',
+          );
         });
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       if (mounted) {
         setState(() {
           _isLoadingLookups = false;
-          _lookupError = 'Connection error: $e';
+          _lookupError = AppErrorHandler.parseAndLogError(
+            e,
+            stackTrace: stackTrace,
+            contextMessage: 'Load attendance configuration lookups',
+          );
         });
       }
     }

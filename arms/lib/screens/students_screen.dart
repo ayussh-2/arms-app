@@ -10,6 +10,7 @@ import '../core/auth/auth_service.dart';
 import '../core/graphql/queries.dart';
 import '../core/services/upload_service.dart';
 import '../core/theme/app_colors.dart';
+import '../core/utils/app_error_handler.dart';
 import '../widgets/arms_snackbar.dart';
 import '../widgets/arms_top_app_bar.dart';
 import '../widgets/arms_picker_sheet.dart';
@@ -100,9 +101,11 @@ class StudentsScreenState extends State<StudentsScreen> {
       if (!mounted) return;
 
       if (result.hasException) {
-        final errorMsg = 'Failed to load lookups: ${result.exception.toString()}';
-        debugPrint(errorMsg);
-        ArmsSnackbar.showError(context, errorMsg);
+        AppErrorHandler.showErrorSnackbar(
+          context,
+          result.exception,
+          contextMessage: 'Load student lookups',
+        );
         return;
       }
 
@@ -118,11 +121,14 @@ class StudentsScreenState extends State<StudentsScreen> {
         _classes = List.from(lookups['classes'] ?? []);
         _sections = List.from(lookups['sections'] ?? []);
       });
-    } catch (e) {
+    } catch (e, stackTrace) {
       if (mounted) {
-        final errorMsg = 'Error fetching lookups: $e';
-        debugPrint(errorMsg);
-        ArmsSnackbar.showError(context, errorMsg);
+        AppErrorHandler.showErrorSnackbar(
+          context,
+          e,
+          stackTrace: stackTrace,
+          contextMessage: 'Load student lookups',
+        );
       }
     }
   }
@@ -310,7 +316,11 @@ class StudentsScreenState extends State<StudentsScreen> {
           _isSearching = false;
           _isLoadingMore = false;
         });
-        ArmsSnackbar.showError(context, 'Failed to load students: ${result.exception.toString()}');
+        AppErrorHandler.showErrorSnackbar(
+          context,
+          result.exception,
+          contextMessage: 'Load students',
+        );
         return;
       }
 
@@ -334,13 +344,18 @@ class StudentsScreenState extends State<StudentsScreen> {
           _currentPage++;
         }
       });
-    } catch (e) {
+    } catch (e, stackTrace) {
       if (mounted) {
         setState(() {
           _isSearching = false;
           _isLoadingMore = false;
         });
-        ArmsSnackbar.showError(context, 'Error loading students: $e');
+        AppErrorHandler.showErrorSnackbar(
+          context,
+          e,
+          stackTrace: stackTrace,
+          contextMessage: 'Load students',
+        );
       }
     }
   }

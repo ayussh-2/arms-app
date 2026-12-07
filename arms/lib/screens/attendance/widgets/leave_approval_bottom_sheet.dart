@@ -6,6 +6,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/graphql/queries.dart';
 import '../../../core/auth/auth_service.dart';
+import '../../../core/utils/app_error_handler.dart';
 import '../../../core/utils/image_url_helper.dart';
 import '../../../widgets/components/arms_button.dart';
 import '../../../widgets/components/arms_textarea_field.dart';
@@ -117,14 +118,14 @@ class _LeaveApprovalBottomSheetState extends State<LeaveApprovalBottomSheet> {
             ),
           );
         }
-      } catch (e) {
+      } catch (e, stackTrace) {
         if (mounted) {
           setState(() => _isSaving = false);
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Error deleting leave: $e'),
-              backgroundColor: AppColors.errorText,
-            ),
+          AppErrorHandler.showErrorSnackbar(
+            context,
+            e,
+            stackTrace: stackTrace,
+            contextMessage: 'Delete leave application',
           );
         }
       }
@@ -359,14 +360,14 @@ class _LeaveApprovalBottomSheetState extends State<LeaveApprovalBottomSheet> {
                                 ),
                               );
                             }
-                          } catch (e) {
+                          } catch (e, stackTrace) {
                             if (context.mounted) {
                               setState(() => _isSaving = false);
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text('Error: $e'),
-                                  backgroundColor: AppColors.errorText,
-                                ),
+                              AppErrorHandler.showErrorSnackbar(
+                                context,
+                                e,
+                                stackTrace: stackTrace,
+                                contextMessage: 'Update leave status',
                               );
                             }
                           }

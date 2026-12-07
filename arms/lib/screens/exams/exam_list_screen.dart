@@ -7,6 +7,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/graphql/queries.dart';
 import '../../core/auth/auth_service.dart';
 import '../../core/services/exam_lookup_cache.dart';
+import '../../core/utils/app_error_handler.dart';
 import '../../widgets/components/arms_input_field.dart';
 import '../../widgets/arms_snackbar.dart';
 import 'widgets/exam_filters_panel.dart';
@@ -102,7 +103,15 @@ class _ExamListScreenState extends State<ExamListScreen> {
         ),
       );
 
-      if (!mounted || result.hasException) return;
+      if (!mounted) return;
+      if (result.hasException) {
+        AppErrorHandler.showErrorSnackbar(
+          context,
+          result.exception,
+          contextMessage: 'Load exam lookups',
+        );
+        return;
+      }
 
       final lookups = result.data?['getExamLookups'];
       if (lookups != null) {
@@ -121,7 +130,16 @@ class _ExamListScreenState extends State<ExamListScreen> {
           );
         });
       }
-    } catch (_) {}
+    } catch (error, stackTrace) {
+      if (mounted) {
+        AppErrorHandler.showErrorSnackbar(
+          context,
+          error,
+          stackTrace: stackTrace,
+          contextMessage: 'Load exam lookups',
+        );
+      }
+    }
   }
 
   Map<String, dynamic> _buildVariables(int currentOffset) {

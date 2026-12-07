@@ -6,6 +6,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/graphql/queries.dart';
 import '../../core/auth/auth_service.dart';
+import '../../core/utils/app_error_handler.dart';
 import '../../widgets/arms_top_app_bar.dart';
 import 'widgets/leave_history_card.dart';
 
@@ -86,10 +87,13 @@ class _LeaveHistoryScreenState extends State<LeaveHistoryScreen> {
           _isLoading = false;
         });
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error loading leave history: $e'), backgroundColor: AppColors.errorText),
+        AppErrorHandler.showErrorSnackbar(
+          context,
+          e,
+          stackTrace: stackTrace,
+          contextMessage: 'Load leave history',
         );
         setState(() {
           _isLoading = false;

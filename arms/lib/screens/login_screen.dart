@@ -5,6 +5,7 @@ import '../core/theme/app_text_styles.dart';
 import '../core/theme/app_spacing.dart';
 import '../core/graphql/queries.dart';
 import '../core/auth/auth_service.dart';
+import '../core/utils/app_error_handler.dart';
 import '../widgets/components/arms_input_field.dart';
 import '../widgets/arms_top_app_bar.dart';
 import '../widgets/components/arms_button.dart';
@@ -59,12 +60,19 @@ class _LoginScreenState extends State<LoginScreen> {
       );
 
       if (result.hasException) {
+        final message = AppErrorHandler.parseAndLogError(
+          result.exception,
+          contextMessage: 'Admin sign in',
+        );
+        if (!mounted) return;
         setState(() {
-          _errorMessage = 'Connection error. Is the backend running?';
+          _errorMessage = message;
           _isLoading = false;
         });
         return;
       }
+
+      if (!mounted) return;
 
       final loginResponse = result.data?['login'];
       final error = loginResponse?['error'];
@@ -72,7 +80,10 @@ class _LoginScreenState extends State<LoginScreen> {
 
       if (error != null) {
         setState(() {
-          _errorMessage = error.toString();
+          _errorMessage = AppErrorHandler.parseAndLogError(
+            error,
+            contextMessage: 'Admin sign in',
+          );
           _isLoading = false;
         });
         return;
@@ -89,9 +100,15 @@ class _LoginScreenState extends State<LoginScreen> {
           _isLoading = false;
         });
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
+      final message = AppErrorHandler.parseAndLogError(
+        e,
+        stackTrace: stackTrace,
+        contextMessage: 'Admin sign in',
+      );
+      if (!mounted) return;
       setState(() {
-        _errorMessage = 'Connection error. Please check your network.';
+        _errorMessage = message;
         _isLoading = false;
       });
     }

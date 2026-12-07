@@ -6,6 +6,7 @@ import '../../core/theme/app_text_styles.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/graphql/queries.dart';
 import '../../core/auth/auth_service.dart';
+import '../../core/utils/app_error_handler.dart';
 import '../../widgets/arms_top_app_bar.dart';
 import 'widgets/exam_create_general_info.dart';
 import 'widgets/assign_students_section.dart';
@@ -106,7 +107,10 @@ class _ExamCreateScreenState extends State<ExamCreateScreen> {
       if (result.hasException) {
         setState(() {
           _isLoadingLookups = false;
-          _errorMessage = 'Failed to load options from the server.';
+          _errorMessage = AppErrorHandler.parseAndLogError(
+            result.exception,
+            contextMessage: 'Load exam creation lookups',
+          );
         });
         return;
       }
@@ -131,12 +135,21 @@ class _ExamCreateScreenState extends State<ExamCreateScreen> {
           
           _isLoadingLookups = false;
         });
+      } else {
+        setState(() {
+          _isLoadingLookups = false;
+          _errorMessage = 'No exam options were returned by the server.';
+        });
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       if (mounted) {
         setState(() {
           _isLoadingLookups = false;
-          _errorMessage = 'An error occurred while fetching options.';
+          _errorMessage = AppErrorHandler.parseAndLogError(
+            e,
+            stackTrace: stackTrace,
+            contextMessage: 'Load exam creation lookups',
+          );
         });
       }
     }
@@ -283,8 +296,15 @@ class _ExamCreateScreenState extends State<ExamCreateScreen> {
         ),
       );
       Navigator.of(context).pop(true);
-    } catch (e) {
-      if (mounted) _showError('Failed to create exam: $e');
+    } catch (e, stackTrace) {
+      if (mounted) {
+        AppErrorHandler.showErrorSnackbar(
+          context,
+          e,
+          stackTrace: stackTrace,
+          contextMessage: 'Create exam',
+        );
+      }
     } finally {
       if (mounted) setState(() => _isCreating = false);
     }
